@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechMobile - Tienda de Celulares</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 56px;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1480&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            margin-bottom: 30px;
+        }
+        
+        .product-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .brand-logo {
+            max-height: 40px;
+            margin-right: 15px;
+        }
+        
+        .section-title {
+            position: relative;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+        
+        .security-badge {
+            background-color: var(--light-color);
+            border-radius: 5px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .payment-step {
+            padding: 20px;
+            border-radius: 5px;
+            background-color: var(--light-color);
+            margin-bottom: 15px;
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 40px 0;
+        }
+        
+        .devsecops-process {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        
+        .process-step {
+            padding: 15px;
+            border-left: 3px solid var(--primary-color);
+            margin-bottom: 20px;
+            background-color: white;
+        }
+        
+        /* Estilos para el carrito */
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100%;
+            background-color: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1050;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .cart-sidebar.active {
+            right: 0;
+        }
+        
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1040;
+            display: none;
+        }
+        
+        .cart-overlay.active {
+            display: block;
+        }
+        
+        .cart-item {
+            display: flex;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            margin-right: 15px;
+        }
+        
+        .cart-item-details {
+            flex-grow: 1;
+        }
+        
+        .cart-item-price {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            margin-top: 5px;
+        }
+        
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            cursor: pointer;
+        }
+        
+        .quantity-input {
+            width: 40px;
+            height: 30px;
+            text-align: center;
+            border: 1px solid #ddd;
+            margin: 0 5px;
+        }
+        
+        .remove-item {
+            color: var(--accent-color);
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        @media (max-width: 576px) {
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+        }
+        
+        .checkout-btn {
+            margin-top: 20px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-mobile-alt me-2"></i>TechMobile
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#inicio">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#nosotros">Sobre Nosotros</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#productos">Productos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contacto">Contacto</a>
+                    </li>
+                    <li class="nav-item">
+                        <div class="nav-link cart-icon" id="cart-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-count" id="cart-count">0</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Carrito de compras -->
+    <div class="cart-overlay" id="cart-overlay"></div>
+    <div class="cart-sidebar" id="cart-sidebar">
+        <h4 class="d-flex justify-content-between align-items-center mb-3">
+            <span>Tu carrito</span>
+            <button type="button" class="btn-close" id="close-cart"></button>
+        </h4>
+        <div class="cart-items" id="cart-items">
+            <!-- Los elementos del carrito se agregarán aquí dinámicamente -->
+        </div>
+        <div class="cart-total mb-3">
+            <strong>Total: $<span id="cart-total">0.00</span></strong>
+        </div>
+        <button class="btn btn-primary checkout-btn" id="checkout-btn">Proceder al Pago</button>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold">Los Mejores Celulares en un Solo Lugar</h1>
+            <p class="lead">Descubre nuestra amplia selección de smartphones de última generación</p>
+            <a href="#productos" class="btn btn-primary btn-lg mt-3">Ver Productos</a>
+        </div>
+    </section>
+
+    <!-- Security Badges -->
+    <section class="container mb-5">
+        <div class="row">
+            <div class="col-md-12 text-center mb-4">
+                <h2 class="section-title">Tu seguridad es nuestra prioridad</h2>
+            </div>
+            <div class="col-md-4">
+                <div class="security-badge">
+                    <i class="fas fa-lock fa-3x mb-3 text-primary"></i>
+                    <h4>Conexión Segura HTTPS</h4>
+                    <p>Todas las transacciones protegidas con encriptación SSL de 256 bits</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="security-badge">
+                    <i class="fas fa-shield-alt fa-3x mb-3 text-primary"></i>
+                    <h4>Protección de Datos</h4>
+                    <p>Implementamos las mejores prácticas de seguridad para proteger tu información</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="security-badge">
+                    <i class="fas fa-credit-card fa-3x mb-3 text-primary"></i>
+                    <h4>Pagos Seguros</h4>
+                    <p>Utilizamos tokens de pago y validación avanzada para transacciones seguras</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us -->
+    <section id="nosotros" class="container my-5">
+        <div class="row">
+            <div class="col-lg-6">
+                <h2 class="section-title">Sobre Nosotros</h2>
+                <p>TechMobile es una empresa líder en la venta de dispositivos móviles, con más de 10 años en el mercado. Nos especializamos en ofrecer los últimos modelos de las marcas más reconocidas a nivel mundial.</p>
+                <p>Nuestra misión es proporcionar a nuestros clientes productos de alta calidad con el mejor servicio y garantía del mercado, siempre con transparencia y seguridad en cada transacción.</p>
+                <div class="mt-4">
+                    <h5>Nuestras Marcas</h5>
+                    <div class="d-flex flex-wrap gap-3 mt-3">
+                        <img src= "logos/Logo Apple.png">
+                        <img src= "logos/Logo Samsung.png">
+                        <img src= "logos/Logo Xiaomi.jpg">
+                        <img src= "logos/Logo Huawei.jpg">
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="https://images.unsplash.com/photo-1563014959-7aaa83350992?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" class="img-fluid rounded" alt="Nuestra tienda">
+            </div>
+        </div>
+    </section>
+
+    <!-- Products -->
+    <section id="productos" class="container my-5">
+        <h2 class="section-title">Nuestros Productos</h2>
+        <p class="mb-4">Explora nuestra selección de smartphones de última generación</p>
+        
+        <div class="row" id="productos-container">
+            <!-- Los productos se cargarán dinámicamente mediante JavaScript -->
+        </div>
+    </section>
+
+    <!-- Payment Process -->
+    <section class="container my-5">
+        <h2 class="section-title">Proceso de Pago Seguro</h2>
+        <p class="mb-4">Implementamos las mejores prácticas de seguridad para proteger tus transacciones</p>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="payment-step">
+                    <h4><span class="badge bg-primary">1</span> Selección del Producto</h4>
+                    <p>Elige el dispositivo que se adapte a tus necesidades y agrégalo a tu carrito de compras.</p>
+                </div>
+                <div class="payment-step">
+                    <h4><span class="badge bg-primary">2</span> Verificación de Seguridad</h4>
+                    <p>Nuestro sistema valida automáticamente la seguridad de tu conexión y genera un token único para tu transacción.</p>
+                </div>
+                <div class="payment-step">
+                    <h4><span class="badge bg-primary">3</span> Datos de Envío y Pago</h4>
+                    <p>Introduce tus datos de envío y selecciona tu método de pago preferido.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="payment-step">
+                    <h4><span class="badge bg-primary">4</span> Validación de Identidad</h4>
+                    <p>Implementamos verificación en dos pasos para asegurar que eres tú quien realiza la compra.</p>
+                </div>
+                <div class="payment-step">
+                    <h4><span class="badge bg-primary">5</span> Procesamiento del Pago</h4>
+                    <p>Tu pago se procesa a través de nuestro socio Stripe con encriptación de extremo a extremo.</p>
+                </div>
+                <div class="payment-step">
+                    <h4><span class="badge bg-primary">6</span> Confirmación</h4>
+                    <p>Recibirás un correo electrónico de confirmación con todos los detalles de tu compra.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <button class="btn btn-outline-primary" id="simular-pago">Simular Proceso de Pago</button>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contacto" class="container my-5">
+        <h2 class="section-title">Contacto</h2>
+        <div class="row">
+            <div class="col-md-6">
+                <form id="contact-form">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="mensaje" class="form-label">Mensaje</label>
+                        <textarea class="form-control" id="mensaje" rows="4" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Enviar Mensaje</button>
+                </form>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Información de Contacto</h5>
+                        <p><i class="fas fa-map-marker-alt me-2"></i> Av. Garces Roldos y Circunvalacion 3201</p>
+                        <p><i class="fas fa-phone me-2"></i> +593 5 234567/p>
+                        <p><i class="fas fa-envelope me-2"></i> info@techmobile.com</p>
+                        <p><i class="fas fa-clock me-2"></i> Lunes a Viernes: 9:00 - 18:00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>TechMobile</h5>
+                    <p>Tu tienda confiable para dispositivos móviles con los más altos estándares de seguridad y calidad.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Enlaces Rápidos</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#inicio" class="text-white">Inicio</a></li>
+                        <li><a href="#nosotros" class="text-white">Sobre Nosotros</a></li>
+                        <li><a href="#productos" class="text-white">Productos</a></li>
+                        <li><a href="#contacto" class="text-white">Contacto</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Seguridad y Certificaciones</h5>
+                    <div class="d-flex gap-2 mt-3">
+                        <i class="fas fa-lock fa-2x text-white"></i>
+                        <i class="fab fa-cc-visa fa-2x text-white"></i>
+                        <i class="fab fa-cc-mastercard fa-2x text-white"></i>
+                        <i class="fab fa-cc-paypal fa-2x text-white"></i>
+                    </div>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <p>&copy; 2025 TechMobile - Todos los derechos reservados</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap & jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Carrito de compras
+            let cart = [];
+            const cartIcon = $('#cart-icon');
+            const cartCount = $('#cart-count');
+            const cartSidebar = $('#cart-sidebar');
+            const cartOverlay = $('#cart-overlay');
+            const closeCart = $('#close-cart');
+            const cartItems = $('#cart-items');
+            const cartTotal = $('#cart-total');
+            const checkoutBtn = $('#checkout-btn');
+            
+            // Mostrar/ocultar carrito
+            cartIcon.on('click', function() {
+                cartSidebar.addClass('active');
+                cartOverlay.addClass('active');
+            });
+            
+            closeCart.on('click', function() {
+                cartSidebar.removeClass('active');
+                cartOverlay.removeClass('active');
+            });
+            
+            cartOverlay.on('click', function() {
+                cartSidebar.removeClass('active');
+                cartOverlay.removeClass('active');
+            });
+            
+            // Actualizar carrito
+            function updateCart() {
+                // Actualizar contador
+                const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+                cartCount.text(totalItems);
+                
+                // Actualizar lista de productos
+                cartItems.empty();
+                
+                if (cart.length === 0) {
+                    cartItems.append('<p class="text-center">Tu carrito está vacío</p>');
+                    checkoutBtn.prop('disabled', true);
+                } else {
+                    checkoutBtn.prop('disabled', false);
+                    cart.forEach(item => {
+                        const cartItem = `
+                            <div class="cart-item" data-id="${item.id}">
+                                <img src="${item.imagen}" alt="${item.nombre}" class="cart-item-img">
+                                <div class="cart-item-details">
+                                    <h6>${item.nombre}</h6>
+                                    <div class="cart-item-price">$${(item.precio * item.quantity).toFixed(2)}</div>
+                                    <div class="quantity-control">
+                                        <button class="quantity-btn decrease-qty">-</button>
+                                        <input type="number" class="quantity-input" value="${item.quantity}" min="1">
+                                        <button class="quantity-btn increase-qty">+</button>
+                                        <span class="remove-item"><i class="fas fa-trash"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        cartItems.append(cartItem);
+                    });
+                }
+                
+                // Actualizar total
+                const total = cart.reduce((sum, item) => sum + (item.precio * item.quantity), 0);
+                cartTotal.text(total.toFixed(2));
+            }
+            
+            // Manejar eventos de cantidad y eliminación
+            cartItems.on('click', '.decrease-qty', function() {
+                const itemElement = $(this).closest('.cart-item');
+                const itemId = itemElement.data('id');
+                const item = cart.find(item => item.id === itemId);
+                
+                if (item.quantity > 1) {
+                    item.quantity--;
+                    updateCart();
+                }
+            });
+            
+            cartItems.on('click', '.increase-qty', function() {
+                const itemElement = $(this).closest('.cart-item');
+                const itemId = itemElement.data('id');
+                const item = cart.find(item => item.id === itemId);
+                
+                item.quantity++;
+                updateCart();
+            });
+            
+            cartItems.on('click', '.remove-item', function() {
+                const itemElement = $(this).closest('.cart-item');
+                const itemId = itemElement.data('id');
+                
+                cart = cart.filter(item => item.id !== itemId);
+                updateCart();
+            });
+            
+            cartItems.on('change', '.quantity-input', function() {
+                const itemElement = $(this).closest('.cart-item');
+                const itemId = itemElement.data('id');
+                const item = cart.find(item => item.id === itemId);
+                const newQuantity = parseInt($(this).val());
+                
+                if (newQuantity > 0) {
+                    item.quantity = newQuantity;
+                    updateCart();
+                }
+            });
+            
+            // Simulación de llamada a API para obtener productos
+            function cargarProductos() {
+                // En un caso real, esto sería una llamada a una API externa
+                // Simulamos una respuesta de API con datos de productos
+                const productos = [
+                    {
+                        id: 1,
+                        nombre: "iPhone 14 Pro",
+                        marca: "Apple",
+                        precio: 999,
+                        imagen: "images/Iphone 14 pro.jpg",
+                        descripcion: "El último smartphone de Apple con Dynamic Island y cámara de 48MP."
+                    },
+                    {
+                        id: 2,
+                        nombre: "Samsung Galaxy S23",
+                        marca: "Samsung",
+                        precio: 899,
+                        imagen: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=686&q=80",
+                        descripcion: "Potente Android con procesador Snapdragon 8 Gen 2 y cámara versátil."
+                    },
+                    {
+                        id: 3,
+                        nombre: "Xiaomi 13 Pro",
+                        marca: "Xiaomi",
+                        precio: 799,
+                        imagen: "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1471&q=80",
+                        descripcion: "Excelente relación calidad-precio con cámara Leica y carga ultrarrápida."
+                    },
+                    {
+                        id: 4,
+                        nombre: "Google Pixel 7",
+                        marca: "Google",
+                        precio: 699,
+                        imagen: "images/Google Pixel 7.jpg",
+                        descripcion: "El smartphone con la mejor cámara y experiencia Android pura."
+                    }
+                ];
+                
+                const productosContainer = $('#productos-container');
+                productosContainer.empty();
+                
+                productos.forEach(producto => {
+                    const productoHTML = `
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card product-card">
+                                <img src="${producto.imagen}" class="card-img-top" alt="${producto.nombre}">
+                                <div class="card-body">
+                                    <h5 class="card-title">${producto.nombre}</h5>
+                                    <p class="text-muted">${producto.marca}</p>
+                                    <p class="card-text">${producto.descripcion}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">$${producto.precio}</span>
+                                        <button class="btn btn-primary btn-sm agregar-carrito" data-id="${producto.id}" data-nombre="${producto.nombre}" data-precio="${producto.precio}" data-imagen="${producto.imagen}">Agregar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    productosContainer.append(productoHTML);
+                });
+                
+                // Agregar event listeners a los botones
+                $('.agregar-carrito').on('click', function() {
+                    const id = $(this).data('id');
+                    const nombre = $(this).data('nombre');
+                    const precio = $(this).data('precio');
+                    const imagen = $(this).data('imagen');
+                    
+                    // Verificar si el producto ya está en el carrito
+                    const existingItem = cart.find(item => item.id === id);
+                    
+                    if (existingItem) {
+                        existingItem.quantity++;
+                    } else {
+                        cart.push({
+                            id,
+                            nombre,
+                            precio,
+                            imagen,
+                            quantity: 1
+                        });
+                    }
+                    
+                    updateCart();
+                    
+                    // Mostrar mensaje de confirmación
+                    alert(`¡${nombre} agregado al carrito!`);
+                });
+            }
+            
+            // Cargar productos al iniciar la página
+            cargarProductos();
+            
+            // Manejar envío del formulario de contacto
+            $('#contact-form').on('submit', function(e) {
+                e.preventDefault();
+                
+                // Simulación de envío a una API
+                const formData = {
+                    nombre: $('#nombre').val(),
+                    email: $('#email').val(),
+                    mensaje: $('#mensaje').val()
+                };
+                
+                // En un caso real, haríamos una llamada fetch o AJAX a la API
+                console.log('Enviando datos a API:', formData);
+                
+                // Simulamos una respuesta exitosa
+                alert('¡Gracias por tu mensaje! Te contactaremos pronto.');
+                $('#contact-form')[0].reset();
+            });
+            
+            // Simulación de proceso de pago
+            checkoutBtn.on('click', function() {
+                if (cart.length === 0) return;
+                
+                // Simulamos el proceso de pago con tokenización
+                alert('Iniciando proceso de pago seguro...');
+                
+                // Generar token de pago simulado (en un caso real, esto lo haría el proveedor de pagos)
+                const paymentToken = generarTokenSimulado();
+                console.log('Token de pago generado:', paymentToken);
+                
+                // Simular validación de datos
+                const isValid = validarDatosCliente();
+                
+                if (isValid) {
+                    // Simular conexión con pasarela de pago (Stripe Test Mode o PayPal Sandbox)
+                    simularPasarelaPago(paymentToken)
+                        .then(resultado => {
+                            if (resultado.exito) {
+                                alert('¡Pago procesado con éxito! ID de transacción: ' + resultado.transactionId);
+                                // Vaciar carrito después de una compra exitosa
+                                cart = [];
+                                updateCart();
+                                cartSidebar.removeClass('active');
+                                cartOverlay.removeClass('active');
+                            } else {
+                                alert('Error en el pago: ' + resultado.mensaje);
+                            }
+                        });
+                } else {
+                    alert('Por favor, complete todos los datos correctamente.');
+                }
+            });
+            
+            // Simulación de proceso de pago desde el botón en la sección
+            $('#simular-pago').on('click', function() {
+                if (cart.length === 0) {
+                    alert('Por favor, agrega algunos productos al carrito primero.');
+                    return;
+                }
+                
+                // Abrir el carrito
+                cartSidebar.addClass('active');
+                cartOverlay.addClass('active');
+            });
+            
+            // Funciones auxiliares para la simulación de pago
+            function generarTokenSimulado() {
+                // En un caso real, esto se generaría mediante la API del proveedor de pagos
+                return 'tok_' + Math.random().toString(36).substr(2, 9);
+            }
+            
+            function validarDatosCliente() {
+                // Simulamos una validación básica
+                return true; // Siempre devuelve true en esta simulación
+            }
+            
+            function simularPasarelaPago(token) {
+                // Simulamos una llamada asíncrona a una pasarela de pago
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        // Simulamos una respuesta exitosa en el 80% de los casos
+                        const exito = Math.random() > 0.2;
+                        
+                        if (exito) {
+                            resolve({
+                                exito: true,
+                                transactionId: 'txn_' + Math.random().toString(36).substr(2, 12),
+                                mensaje: 'Pago procesado correctamente'
+                            });
+                        } else {
+                            resolve({
+                                exito: false,
+                                transactionId: null,
+                                mensaje: 'Fondos insuficientes'
+                            });
+                        }
+                    }, 2000); // Simulamos un retraso de 2 segundos
+                });
+            }
+            
+            // Inicializar carrito
+            updateCart();
+        });
+    </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>
